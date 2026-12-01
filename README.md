@@ -23,12 +23,15 @@ Ainun is a standalone product. It can run with its own implementations, integrat
 
 ## Repository status
 
-The project is in **M0 — architecture and migration foundation**. The initial repository scaffold is not a claim of feature parity with the Rust upstream. The upstream [RuView project](https://github.com/ruvnet/ruview) is treated as a source of research, behavior, algorithms, and migration candidates—not as a specification to translate mechanically.
+M0 architecture and migration foundation is established as an initial scaffold. **M1 Java domain foundation is in progress.** The first implemented slice adds immutable identifiers, confidence and coordinate metadata, plus an immutable CSI frame with explicit stream-major interleaved I/Q layout and defensive sample ownership. It is not yet a complete sensing pipeline or a claim of upstream feature parity.
+
+The upstream [RuView project](https://github.com/ruvnet/ruview) is treated as a source of research, behavior, algorithms, and migration candidates—not as a specification to translate mechanically. Upstream licensing, artifact provenance and device-specific CSI formats remain under review.
 
 See:
 - [Architecture overview](docs/architecture/ARCHITECTURE.md)
 - [Module boundaries](docs/architecture/MODULE_BOUNDARIES.md)
 - [Aljabr and AQLI integration](docs/architecture/INTEGRATION_ALJABR_AQLI.md)
+- [CSI domain contracts](docs/contracts/CSI_DOMAIN_CONTRACTS.md)
 - [Upstream migration map](docs/migration/MIGRATION_MAP.md)
 - [Initial upstream source and provenance audit](docs/migration/UPSTREAM_AUDIT.md)
 - [Architecture decisions](docs/adr/README.md)
