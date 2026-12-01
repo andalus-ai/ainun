@@ -4,20 +4,20 @@
 
 The initial source is ruvnet/ruview, especially its v2 Rust workspace. The workspace contains many crates and bounded contexts. The Java migration will preserve externally meaningful behavior and algorithms where justified, not Rust crate names or internal implementation structure.
 
-Each candidate below is provisional until its source, tests, license, model artifacts, and runtime assumptions are audited.
+See [UPSTREAM_AUDIT.md](UPSTREAM_AUDIT.md) for the initial source, architecture, dependency and licensing findings. The audit is partial: no code has been ported, no full workspace inventory is complete, and the upstream license discrepancy remains a blocker to copying source.
 
 ## Candidate mapping
 
 | Upstream area / crate family | Ainun destination | Migration notes |
 |---|---|---|
-| wifi-densepose-core | ainun-core, ainun-csi | Split generic domain contracts from CSI-specific types; replace broad inference trait with optional AQLI adapter |
+| wifi-densepose-core | ainun-core, ainun-csi, ainun-pose | Split CSI/pose domain types from generic inference and storage traits |
 | wifi-densepose-signal | ainun-signal; neutral kernels may use Aljabr | Preserve algorithm semantics and reference vectors |
-| wifi-densepose-physics | ainun-signal, ainun-vitals | Keep sensing-domain physical models in Ainun |
-| wifi-densepose-nn | ainun-pose plus optional ainun-aqli | Ainun owns model semantics; AQLI owns execution |
-| wifi-densepose-vitals | ainun-vitals | Preserve estimator assumptions, units and confidence |
+| wifi-densepose-physics | ainun-pose, ainun-spatial | Pose constraints, correction authorization and uncertainty are sensing-domain behavior |
+| wifi-densepose-nn | ainun-pose plus optional ainun-aqli adapter | Ainun owns model semantics; AQLI owns execution |
+| wifi-densepose-vitals | ainun-vitals | Preserve estimator assumptions, units, confidence and abstention behavior |
 | wifi-densepose-hardware, wifiscan, mtk-bridge | ainun-hardware | Keep device-specific adapters isolated; retain firmware initially |
 | sensing-server | ainun-server, ainun-pipeline | Separate transport from pipeline/domain |
-| wifi-mat, pointcloud, tracking, fusion, twin | ainun-spatial, ainun-tracking | Audit overlapping semantics before module split |
+| wifi-mat, pointcloud, tracking, fusion, twin | ainun-spatial, ainun-tracking | Audit overlapping semantics and product scope before module split |
 | train and model-specific tooling | ainun-models or external tooling | Determine whether training is product scope or artifact preparation |
 | MQTT, Home Assistant, Matter and device bridges | ainun-integrations | Optional adapters; no external protocol types in core |
 
@@ -26,6 +26,15 @@ Each candidate below is provisional until its source, tests, license, model arti
 The upstream signal crate documentation describes conjugate multiplication (SpotFi), Hampel filtering (WiGest), Fresnel zone model (FarSense), CSI spectrogram generation, subcarrier selection (WiDance), and body velocity profile (Widar 3.0). It also describes phase sanitization, amplitude/phase/correlation/Doppler/PSD features and motion detection.
 
 These are migration candidates, not a statement that Java equivalents already exist.
+
+## Ownership decisions from initial audit
+
+- CSI, pose, calibration and sensing provenance remain Ainun domain contracts.
+- Generic DSP, transforms, numerical kernels and statistics are Aljabr candidates only where semantics are domain-neutral.
+- Model loading, backend lifecycle, inference scheduling and serving belong to AQLI through an optional adapter.
+- CSI-to-visual modality translation and sensing-specific output interpretation remain Ainun-owned.
+- Persistence is an Ainun application port; it is not a reason to place a database abstraction in the sensing core.
+- Physics-constrained pose assessment remains Ainun-owned; reusable linear algebra may use Aljabr.
 
 ## Required audit per candidate
 
