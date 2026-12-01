@@ -17,12 +17,18 @@ Exit: reviewed architecture, dependency map, provenance inventory, prioritized m
 
 ## M1 — Java domain foundation
 
-- [ ] Define identifiers, timestamps, measurement units, coordinate frames and uncertainty contracts.
-- [ ] Define CSI source/frame contracts from verified upstream formats.
-- [ ] Define capability and provider contracts without coupling to Aljabr/AQLI.
-- [ ] Add test fixtures, serialization compatibility tests and API checks.
+- [x] Define stable source/frame identifiers and bounded confidence value.
+- [x] Define initial coordinate-frame convention and explicit length units.
+- [x] Define immutable CSI frame metadata and stream-major interleaved I/Q buffer contract.
+- [x] Add deterministic tests for indexing, defensive copying, invalid values and dimension mismatch.
+- [ ] Verify supported upstream/device CSI layouts and normalization requirements.
+- [ ] Define source clock identity, synchronization and sampling-rate semantics.
+- [ ] Define calibration, measurement uncertainty and provenance contracts.
+- [ ] Define serialization format and schema-evolution compatibility policy.
+- [ ] Define capability/provider contracts without coupling to Aljabr/AQLI.
+- [ ] Add API compatibility checks and integration fixtures.
 
-Exit: stable public contracts with no hardware, transport, Aljabr or AQLI dependency in core.
+Exit: stable public contracts with no hardware, transport, Aljabr or AQLI dependency in core, supported by compatibility tests and verified device-format specifications.
 
 ## M2 — signal-processing foundation
 

@@ -22,6 +22,9 @@ Ainun must remain usable without Aljabr or AQLI. Integrations are optional and r
 7. Avoid mandatory native/GPU/cloud dependencies. Provide a portable baseline.
 8. Avoid reflection-heavy frameworks without a demonstrated need.
 9. Verify license and provenance before copying or porting upstream code.
+10. Normalize vendor-specific CSI layouts in device adapters; never silently reinterpret raw I/Q buffers.
+11. Keep wall-clock instants distinct from source-local monotonic timestamps. Never compare unrelated monotonic clocks.
+12. Treat confidence as a score, not a calibrated probability, unless calibration evidence is documented.
 
 ## Java and build
 
@@ -34,6 +37,8 @@ Ainun must remain usable without Aljabr or AQLI. Integrations are optional and r
 ## Testing
 
 - Unit-test domain contracts and edge cases.
+- CSI fixtures must state stream count, subcarrier count, I/Q ordering, RF metadata, and timestamp semantics.
+- Test defensive copying, bounds, overflow and non-finite numeric values.
 - Signal algorithms require deterministic fixtures/reference vectors, documented units and numerical tolerances.
 - Add differential tests against trusted reference implementations before claiming equivalence.
 - Performance tests must state hardware, input size, warm-up, throughput, latency percentiles, and allocation behavior.
@@ -41,4 +46,4 @@ Ainun must remain usable without Aljabr or AQLI. Integrations are optional and r
 
 ## Documentation and workflow
 
-Update architecture docs and ADRs with architectural changes. Record ownership, dependency direction, failure behavior, and migration status. Distinguish implemented behavior from proposed design. Make focused, reviewable changes. Run mvn -B verify for Java changes. Never claim a build passed unless it was actually run with the required JDK and Maven.
+Update architecture docs and ADRs with architectural changes. Record ownership, dependency direction, failure behavior, and migration status. Distinguish implemented behavior from proposed design. Make focused, reviewable changes. Run `mvn -B verify` for Java changes. Never claim a build passed unless it was actually run with the required JDK and Maven.

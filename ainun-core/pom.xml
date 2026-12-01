@@ -3,4 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <parent><groupId>tech.andalus.ainun</groupId><artifactId>ainun-parent</artifactId><version>0.1.0-SNAPSHOT</version><relativePath>../pom.xml</relativePath></parent>
   <artifactId>ainun-core</artifactId><name>Ainun Core</name><description>Stable, dependency-light sensing domain contracts</description>
+  <dependencies>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+  </dependencies>
 </project>
