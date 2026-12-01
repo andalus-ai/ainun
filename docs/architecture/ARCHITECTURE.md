@@ -8,6 +8,7 @@ The initial migration target is the Rust RuView project. Ainun is a new Java pro
 
 ## Context and ownership
 
+~~~mermaid
 flowchart TB
   HW[Wi-Fi CSI devices / radar / UWB]
   subgraph A[Ainun — standalone sensing product]
@@ -29,6 +30,7 @@ flowchart TB
   HW --> ING
   SIG -. optional DSP and math adapter .-> AJ
   POSE -. optional model execution adapter .-> AQ
+~~~
 
 Ainun owns sensing meaning and product behavior. Aljabr and AQLI are optional collaborators, not parent projects or mandatory runtime dependencies.
 
