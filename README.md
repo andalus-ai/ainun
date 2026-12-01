@@ -30,16 +30,18 @@ See:
 - [Module boundaries](docs/architecture/MODULE_BOUNDARIES.md)
 - [Aljabr and AQLI integration](docs/architecture/INTEGRATION_ALJABR_AQLI.md)
 - [Upstream migration map](docs/migration/MIGRATION_MAP.md)
+- [Initial upstream source and provenance audit](docs/migration/UPSTREAM_AUDIT.md)
 - [Architecture decisions](docs/adr/README.md)
+- [M0–M7 roadmap](docs/ROADMAP.md)
 - [Contributing and agent guidance](AGENTS.md)
 
 ## Build
 
 Requires JDK 21 or newer and Maven 3.9 or newer.
 
-```bash
+~~~bash
 mvn -B verify
-```
+~~~
 
 The Maven reactor starts deliberately small. Modules will be added as their contracts and ownership are validated.
 
