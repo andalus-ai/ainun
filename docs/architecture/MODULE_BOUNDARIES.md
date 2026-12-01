@@ -26,6 +26,7 @@ Start with a small Maven reactor. Do not create a module for every upstream Rust
 
 ## Dependency direction
 
+~~~mermaid
 flowchart BT
   CORE[ainun-core]
   CSI[ainun-csi]
@@ -40,6 +41,7 @@ flowchart BT
   CORE --> EDGE
   PIPE --> APP
   EDGE --> APP
+~~~
 
 The diagram expresses conceptual dependencies; ports should keep adapters outside the core.
 
