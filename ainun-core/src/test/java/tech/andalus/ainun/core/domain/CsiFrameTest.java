@@ -13,11 +13,11 @@ class CsiFrameTest {
     @Test
     void indexesStreamMajorInterleavedComplexSamples() {
         CsiFrame frame = frame(new float[] {1, 2, 3, 4, 5, 6, 7, 8});
-        assertEquals(1, frame.real(0, 0));
-        assertEquals(2, frame.imaginary(0, 0));
-        assertEquals(3, frame.real(0, 1));
-        assertEquals(6, frame.imaginary(1, 0));
-        assertEquals(8, frame.imaginary(1, 1));
+        assertEquals(1.0f, frame.real(0, 0), 0.0f);
+        assertEquals(2.0f, frame.imaginary(0, 0), 0.0f);
+        assertEquals(3.0f, frame.real(0, 1), 0.0f);
+        assertEquals(6.0f, frame.imaginary(1, 0), 0.0f);
+        assertEquals(8.0f, frame.imaginary(1, 1), 0.0f);
     }
 
     @Test
@@ -27,8 +27,8 @@ class CsiFrameTest {
         input[0] = 99;
         float[] output = frame.copyInterleavedIq();
         output[1] = 99;
-        assertEquals(1, frame.real(0, 0));
-        assertEquals(2, frame.imaginary(0, 0));
+        assertEquals(1.0f, frame.real(0, 0), 0.0f);
+        assertEquals(2.0f, frame.imaginary(0, 0), 0.0f);
     }
 
     @Test
