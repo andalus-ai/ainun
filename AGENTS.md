@@ -24,7 +24,10 @@ Ainun must remain usable without Aljabr or AQLI. Integrations are optional and r
 9. Verify license and provenance before copying or porting upstream code.
 10. Normalize vendor-specific CSI layouts in device adapters; never silently reinterpret raw I/Q buffers.
 11. Keep wall-clock instants distinct from source-local monotonic timestamps. Never compare unrelated monotonic clocks.
-12. Treat confidence as a score, not a calibrated probability, unless calibration evidence is documented.
+12. A monotonic timestamp is meaningful only with its declared clock-domain identity.
+13. Treat clock uncertainty as adapter-reported metadata; never invent synchronization precision.
+14. Treat confidence as a score, not a calibrated probability, unless calibration evidence is documented.
+15. Capability declarations are descriptive; do not infer support for undeclared dimension combinations or rates.
 
 ## Java and build
 
@@ -39,6 +42,7 @@ Ainun must remain usable without Aljabr or AQLI. Integrations are optional and r
 - Unit-test domain contracts and edge cases.
 - CSI fixtures must state stream count, subcarrier count, I/Q ordering, RF metadata, and timestamp semantics.
 - Test defensive copying, bounds, overflow and non-finite numeric values.
+- Test clock-state invariants, uncertainty requirements, clock-domain identity and immutable capability snapshots.
 - Signal algorithms require deterministic fixtures/reference vectors, documented units and numerical tolerances.
 - Add differential tests against trusted reference implementations before claiming equivalence.
 - Performance tests must state hardware, input size, warm-up, throughput, latency percentiles, and allocation behavior.
