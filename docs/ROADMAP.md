@@ -21,11 +21,14 @@ Exit: reviewed architecture, dependency map, provenance inventory, prioritized m
 - [x] Define initial coordinate-frame convention and explicit length units.
 - [x] Define immutable CSI frame metadata and stream-major interleaved I/Q buffer contract.
 - [x] Add deterministic tests for indexing, defensive copying, invalid values and dimension mismatch.
+- [x] Define source identity, declared CSI capabilities and clock-domain metadata.
+- [x] Define clock synchronization state and explicit uncertainty requirements.
 - [ ] Verify supported upstream/device CSI layouts and normalization requirements.
-- [ ] Define source clock identity, synchronization and sampling-rate semantics.
+- [ ] Define sampling-rate and irregular capture-cadence semantics.
+- [ ] Define cross-source clock conversion and drift estimation.
 - [ ] Define calibration, measurement uncertainty and provenance contracts.
 - [ ] Define serialization format and schema-evolution compatibility policy.
-- [ ] Define capability/provider contracts without coupling to Aljabr/AQLI.
+- [ ] Define acquisition lifecycle, streaming/backpressure and capability/provider contracts.
 - [ ] Add API compatibility checks and integration fixtures.
 
 Exit: stable public contracts with no hardware, transport, Aljabr or AQLI dependency in core, supported by compatibility tests and verified device-format specifications.
