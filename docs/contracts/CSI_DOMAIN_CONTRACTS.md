@@ -1,13 +1,10 @@
 # M1 domain contracts: CSI, sources, clocks and spatial metadata
 
 ## Status
-
-This document describes the implemented M1 contract slices. They are clean-room Ainun API designs, not a claim that all RuView wire formats or hardware-specific CSI encodings have been verified. Upstream licensing and provenance review remains open.
+This document describes implemented M1 contract slices. These are clean-room Ainun API designs, not a claim that all RuView wire formats or hardware-specific CSI encodings have been verified. Upstream licensing and provenance review remains open.
 
 ## CSI frame model
-
-A `CsiFrame` is one immutable capture from one logical source. It carries:
-
+A `CsiFrame` is one immutable raw capture from one logical source. It carries:
 - a stable `FrameId` and `SourceId`;
 - wall-clock capture time (`Instant`) for correlation and persistence;
 - a non-negative monotonic clock reading in nanoseconds for ordering and interval calculations within the source clock's lifetime;
@@ -15,18 +12,40 @@ A `CsiFrame` is one immutable capture from one logical source. It carries:
 - finite, interleaved I/Q float samples.
 
 ### Sample indexing
-
-The initial portable layout is `STREAM_MAJOR_INTERLEAVED_IQ`. For spatial stream `s) and subcarrier `k`, with `K` subcarriers:
-
+The initial portable layout is `STREAM_MAJOR_INTERLEAVED_IQ`. For spatial stream `s` and subcarrier `k`, with `K` subcarriers:
 - real/I index = `2 * (s * K + k)`;
 - imaginary/Q index = `2 * (s * K + k) + 1`.
 
 The buffer length is exactly `2 * spatialStreams * subcarriers`. Values are copied on construction and when exported. The API rejects non-finite samples, invalid dimensions, invalid RF metadata and mismatched buffer lengths.
 
-This layout is an explicit initial contract, not a universal assumption about all Wi-Fi chipsets. Device adapters must normalize vendor-specific layouts at the boundary and must document any loss, scaling or quantization. The current frame contract does not yet standardize amplitude units or phase calibration; consumers must not assume cross-device comparability.
+This layout is an explicit initial contract, not a universal assumption about all Wi-Fi chipsets. Device adapters must normalize vendor-specific layouts at the boundary and document any loss, scaling or quantization. The raw frame contract does not standardize amplitude units or phase calibration; consumers must not assume cross-device comparability.
+
+## Raw and normalized CSI
+`CsiFrame` remains the raw, immutable capture contract. Its shape and constructor are intentionally unchanged.
+
+`NormalizedCsiFrame` pairs a frame with `CsiNormalizationMetadata`; it does not modify samples or execute an algorithm. The metadata declares:
+- an opaque `inputEncodingId` identifying the adapter's source encoding/version;
+- amplitude interpretation: `DEVICE_NATIVE`, `LINEAR_UNITLESS`, `DECIBELS_RELATIVE`, or `UNKNOWN`;
+- an explicit `amplitudeReference` for relative linear or decibel values (for example, a named normalization denominator or reference level);
+- phase interpretation: `DEVICE_NATIVE`, `RELATIVE_UNCALIBRATED`, `CALIBRATED`, or `UNKNOWN`;
+- an immutable, chronologically ordered transformation list;
+- an optional source-specific calibration reference.
+
+Relative linear and decibel amplitude semantics require a non-blank reference identifier. This identifier names the reference convention; it does not itself define a physical unit or guarantee that two sources use equivalent references. A consumer must inspect the source, reference convention and provenance before comparing measurements. Device-native and unknown values remain explicitly non-portable.
+
+A calibrated phase declaration requires a calibration reference. If present, that reference must identify the same source as the wrapped frame. The API does not silently require that a calibration be current: historical captures must retain the reference that was used, even if it is now expired or revoked.
+
+## Calibration reference
+`CalibrationReference` identifies a calibration record by ID, version, source, calibration instant, authority, status and optional validity bounds. Validity uses a start-inclusive, end-exclusive interval. `covers(instant)` checks only those declared time bounds; it does not override `status` or independently certify calibration quality.
+
+The authority's status (`VALID`, `EXPIRED`, `REVOKED`, `UNKNOWN`) is kept separate from the time interval. Ainun does not infer calibration expiry, quality, traceability or uncertainty. Those require a later calibration procedure and measurement-uncertainty specification.
+
+## Transformation provenance
+Each `CsiTransformation` records a stable transformation ID, name, version, application instant and optional stable parameter digest. The digest can identify canonicalized parameters without retaining mutable parameter maps or leaking implementation types into core contracts. Transformation entries must be ordered by application time.
+
+This contract does not prescribe a hashing algorithm or canonical parameter encoding; producers must document those choices before digests can be compared across implementations.
 
 ## Source identity and capabilities
-
 `CsiSourceDescriptor` groups a stable `SourceId`, source clock metadata and declared `CsiSourceCapabilities`. It contains no vendor SDK types or device implementation.
 
 Capabilities currently declare maximum spatial streams, maximum subcarriers, an optional-to-be-exhaustive list of known supported bandwidths (empty means not exhaustively declared), and whether wall-clock and monotonic timestamps are available. A declared maximum is a bound, not a promise that every dimension combination is supported.
@@ -34,10 +53,8 @@ Capabilities currently declare maximum spatial streams, maximum subcarriers, an 
 The descriptor is descriptive metadata. It does not open a device, start capture, own a thread, or imply a transport or streaming API. Those lifecycle and backpressure contracts belong in a later acquisition module.
 
 ## Time and clock semantics
-
 Wall-clock time and monotonic time are intentionally separate:
-
-- `capturedAt` is an absolute UTC-capable instant suitable for cross-system correlation; it can be adjusted by clock synchronization.
+- `capturedAt` is an absolute instant suitable for cross-system correlation; it can be adjusted by clock synchronization.
 - `monotonicTimeNanos` is source-local and suitable for elapsed-time calculations. It must not be compared across unrelated clocks or assumed to survive process/device restarts.
 - `ClockDomainId` identifies the domain in which monotonic values are comparable. Reuse the same ID only while the source guarantees a common monotonic counter and epoch.
 - `ClockMetadata` reports synchronization state, optional estimated uncertainty and, for holdover, the last synchronization instant.
@@ -47,13 +64,11 @@ Clock uncertainty is supplied by the adapter. Ainun does not infer it. A synchro
 This contract does not yet define cross-source clock conversion, offset estimation, drift models or sampling-rate estimation. Monotonic values from different domains must never be directly subtracted.
 
 ## Spatial metadata
-
 `CoordinateFrame` names a coordinate convention and makes axis handedness and length unit explicit. It does not perform transformations. Transformations, calibration and frame-graph ownership belong to later spatial modules, which must make transform direction and provenance explicit.
 
 `Confidence` is a dimensionless value in [0, 1]. It is not a probability unless the producing algorithm documents calibration and probabilistic interpretation.
 
 ## Validation and failure behavior
-
 - Null required values and null Optional containers are rejected immediately.
 - Blank identifiers are rejected; accepted identifiers are trimmed.
 - Dimensions, RF quantities and declared bandwidths must be positive and finite/in-range.
@@ -61,14 +76,17 @@ This contract does not yet define cross-source clock conversion, offset estimati
 - Synchronized/holdover clock states require the corresponding uncertainty metadata.
 - Integer buffer-size arithmetic uses checked multiplication to reject overflow.
 - Index access outside declared stream/subcarrier dimensions fails with `IndexOutOfBoundsException`.
-- CSI sample buffers are defensively copied.
+- CSI sample buffers and transformation lists are defensively copied.
+- Calibration intervals must be non-empty; calibration source must match its normalized frame.
+- Calibrated phase and relative amplitude semantics require their explicit references.
+- Transformation provenance must be chronological.
 
 ## Deliberately deferred
-
-- Vendor-specific packet formats, CSI scaling, phase offsets and antenna permutations.
+- Verified vendor packet formats, CSI scaling, phase offsets and antenna permutations.
+- Actual CSI normalization, phase correction and calibration algorithms.
+- Calibration procedures, traceability, uncertainty propagation and quality evaluation.
 - Sampling-rate and capture-cadence semantics, including irregular packet timing.
 - Cross-source clock conversion, drift estimation and synchronization protocol.
-- Calibration state, calibration provenance and amplitude/phase normalization.
 - Generic measurement/uncertainty algebra and coordinate transforms.
 - Serialization format and schema-evolution policy.
 - Acquisition lifecycle, streaming/backpressure and capability-provider SPI.
