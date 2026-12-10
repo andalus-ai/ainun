@@ -26,11 +26,12 @@ This layout is an explicit initial contract, not a universal assumption about al
 `NormalizedCsiFrame` pairs a frame with `CsiNormalizationMetadata`; it does not modify samples or execute an algorithm. The metadata declares:
 - an opaque `inputEncodingId` identifying the adapter's source encoding/version;
 - amplitude interpretation: `DEVICE_NATIVE`, `LINEAR_UNITLESS`, `DECIBELS_RELATIVE`, or `UNKNOWN`;
+- an explicit `amplitudeReference` for relative linear or decibel values (for example, a named normalization denominator or reference level);
 - phase interpretation: `DEVICE_NATIVE`, `RELATIVE_UNCALIBRATED`, `CALIBRATED`, or `UNKNOWN`;
 - an immutable, chronologically ordered transformation list;
 - an optional source-specific calibration reference.
 
-These are semantic declarations, not conversion instructions. In particular, `LINEAR_UNITLESS` and `DECIBELS_RELATIVE` do not imply a shared reference level across devices. A consumer must inspect the source, reference convention and provenance before comparing measurements. Device-native and unknown values remain explicitly non-portable.
+Relative linear and decibel amplitude semantics require a non-blank reference identifier. This identifier names the reference convention; it does not itself define a physical unit or guarantee that two sources use equivalent references. A consumer must inspect the source, reference convention and provenance before comparing measurements. Device-native and unknown values remain explicitly non-portable.
 
 A calibrated phase declaration requires a calibration reference. If present, that reference must identify the same source as the wrapped frame. The API does not silently require that a calibration be current: historical captures must retain the reference that was used, even if it is now expired or revoked.
 
@@ -77,7 +78,7 @@ This contract does not yet define cross-source clock conversion, offset estimati
 - Index access outside declared stream/subcarrier dimensions fails with `IndexOutOfBoundsException`.
 - CSI sample buffers and transformation lists are defensively copied.
 - Calibration intervals must be non-empty; calibration source must match its normalized frame.
-- Calibrated phase requires an explicit calibration reference.
+- Calibrated phase and relative amplitude semantics require their explicit references.
 - Transformation provenance must be chronological.
 
 ## Deliberately deferred
