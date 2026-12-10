@@ -12,7 +12,7 @@ CSI adapters receive device-specific encodings and may apply layout conversion, 
 
 1. Keep `CsiFrame` as the immutable raw capture type and do not add mandatory normalization fields to its constructor.
 2. Introduce `NormalizedCsiFrame` as a wrapper pairing a frame with explicit `CsiNormalizationMetadata`.
-3. Require metadata to declare source encoding identity, amplitude semantics, phase semantics, ordered transformation provenance and optional calibration reference.
+3. Require metadata to declare source encoding identity, amplitude semantics, an explicit reference for relative amplitude semantics, phase semantics, ordered transformation provenance and optional calibration reference.
 4. Require a calibration reference when phase is declared calibrated, and require its source ID to match the wrapped frame.
 5. Keep calibration authority status independent from time bounds. A historical frame retains the calibration reference actually used even if that reference later expires or is revoked.
 6. Store transformation identity/version/time and an optional stable parameter digest rather than mutable parameter maps or implementation-library types.
