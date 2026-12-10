@@ -52,7 +52,7 @@ Capabilities currently declare maximum spatial streams, maximum subcarriers, an 
 
 The descriptor is descriptive metadata. It does not open a device, start capture, own a thread, or imply a transport or streaming API. Those lifecycle and backpressure contracts belong in a later acquisition module.
 
-## Time and clock semantics
+## Time, clocks and capture cadence
 Wall-clock time and monotonic time are intentionally separate:
 - `capturedAt` is an absolute instant suitable for cross-system correlation; it can be adjusted by clock synchronization.
 - `monotonicTimeNanos` is source-local and suitable for elapsed-time calculations. It must not be compared across unrelated clocks or assumed to survive process/device restarts.
@@ -61,7 +61,22 @@ Wall-clock time and monotonic time are intentionally separate:
 
 Clock uncertainty is supplied by the adapter. Ainun does not infer it. A synchronized clock requires an uncertainty estimate; holdover additionally requires the last synchronization instant. Unknown and unsynchronized clocks do not fabricate an uncertainty value.
 
-This contract does not yet define cross-source clock conversion, offset estimation, drift models or sampling-rate estimation. Monotonic values from different domains must never be directly subtracted.
+### Capture sequence and observed cadence
+`CsiCaptureTiming` associates a `CsiFrame` with a source-local `ClockDomainId`, a non-negative sequence number, and an optional nominal interval in nanoseconds. Sequence numbers must increase for every captured frame within that source/clock epoch. If the source restarts and resets its sequence or monotonic counter, the adapter must issue a new clock-domain identity.
+
+The nominal interval is configuration/adapter metadata; it is not an observed measurement and does not imply that all intervals will match it. The nominal frame rate is its reciprocal when supplied. It is not the RF sampling rate, subcarrier spacing, or any per-frame sample rate.
+
+`intervalSince(previous)` is valid only for frames from the same source and clock domain with strictly increasing sequence numbers and non-decreasing monotonic timestamps. It returns:
+- observed elapsed monotonic nanoseconds;
+- sequence advance;
+- missing sequence value count (sequence advance minus one);
+- optional nominal interval.
+
+The observed average frame rate is sequence advance divided by observed elapsed seconds. It is undefined when elapsed time is zero. A sequence gap is reported as missing data; Ainun does not synthesize, interpolate or time-fill missing frames. Duplicate/reordered sequence values, source mismatch, clock-domain mismatch and backwards monotonic timestamps are rejected.
+
+This is a per-pair timing contract, not a streaming scheduler or sampling-rate estimator. It does not infer cadence from wall-clock timestamps or compare unrelated monotonic clocks. It also does not prove that a source sequence counter is contiguous; adapters must document that guarantee before consumers interpret gaps as lost captures.
+
+This contract does not yet define cross-source clock conversion, offset estimation, drift models or RF sampling-rate estimation. Monotonic values from different domains must never be directly subtracted.
 
 ## Spatial metadata
 `CoordinateFrame` names a coordinate convention and makes axis handedness and length unit explicit. It does not perform transformations. Transformations, calibration and frame-graph ownership belong to later spatial modules, which must make transform direction and provenance explicit.
@@ -80,13 +95,16 @@ This contract does not yet define cross-source clock conversion, offset estimati
 - Calibration intervals must be non-empty; calibration source must match its normalized frame.
 - Calibrated phase and relative amplitude semantics require their explicit references.
 - Transformation provenance must be chronological.
+- Capture sequence numbers are non-negative and strictly increase within a compared pair; nominal intervals must be positive.
+- Capture interval comparisons require matching source and clock domain, and reject monotonic time regression.
+- Missing sequence values are counted; no missing frames are synthesized.
 
 ## Deliberately deferred
 - Verified vendor packet formats, CSI scaling, phase offsets and antenna permutations.
 - Actual CSI normalization, phase correction and calibration algorithms.
 - Calibration procedures, traceability, uncertainty propagation and quality evaluation.
-- Sampling-rate and capture-cadence semantics, including irregular packet timing.
 - Cross-source clock conversion, drift estimation and synchronization protocol.
+- RF sampling-rate semantics, packet batching and device-specific cadence guarantees.
 - Generic measurement/uncertainty algebra and coordinate transforms.
 - Serialization format and schema-evolution policy.
 - Acquisition lifecycle, streaming/backpressure and capability-provider SPI.
