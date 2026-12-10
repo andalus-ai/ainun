@@ -31,6 +31,11 @@ Ainun must remain usable without Aljabr or AQLI. Integrations are optional and r
 18. Calibration references are source-specific, versioned provenance; their status and validity bounds are assertions from the calibration authority.
 19. Record transformation identity, version, application time and, when available, a stable parameter digest. Do not store mutable parameter objects in domain contracts.
 20. Metadata contracts do not imply that a normalization or calibration algorithm has been implemented or validated.
+21. Treat configured/nominal capture cadence separately from observed cadence; never assume a fixed rate from timestamps alone.
+22. Compare monotonic timestamps only when source identity and clock-domain identity match.
+23. Sequence gaps are evidence of missing sequence values, not permission to synthesize or interpolate frames.
+24. A sequence counter reset requires a new clock-domain/epoch identity; document whether sequence numbers are contiguous for every captured frame.
+25. Frame cadence is not the RF sample rate, subcarrier spacing, or CSI sampling frequency.
 
 ## Java and build
 - Baseline: Java 21; discuss any increase through an ADR.
@@ -45,6 +50,7 @@ Ainun must remain usable without Aljabr or AQLI. Integrations are optional and r
 - Test defensive copying, bounds, overflow and non-finite numeric values.
 - Test clock-state invariants, uncertainty requirements, clock-domain identity and immutable capability snapshots.
 - Test calibration interval boundaries, source association, transformation ordering and immutable provenance snapshots.
+- Test capture sequence gaps, reordered/duplicate sequence numbers, clock-domain mismatch, monotonic timestamp regressions, zero elapsed time and absent nominal cadence.
 - Signal algorithms require deterministic fixtures/reference vectors, documented units and numerical tolerances.
 - Add differential tests against trusted reference implementations before claiming equivalence.
 - Performance tests must state hardware, input size, warm-up, throughput, latency percentiles, and allocation behavior.
