@@ -11,6 +11,7 @@ import java.util.Optional;
 public record CsiNormalizationMetadata(
         String inputEncodingId,
         CsiAmplitudeSemantics amplitudeSemantics,
+        Optional<String> amplitudeReference,
         CsiPhaseSemantics phaseSemantics,
         List<CsiTransformation> transformations,
         Optional<CalibrationReference> calibration) {
@@ -21,6 +22,18 @@ public record CsiNormalizationMetadata(
         }
         inputEncodingId = inputEncodingId.trim();
         Objects.requireNonNull(amplitudeSemantics, "amplitudeSemantics");
+        Objects.requireNonNull(amplitudeReference, "amplitudeReference");
+        amplitudeReference = amplitudeReference.map(value -> {
+            if (value.isBlank()) {
+                throw new IllegalArgumentException("amplitudeReference must not be blank");
+            }
+            return value.trim();
+        });
+        if ((amplitudeSemantics == CsiAmplitudeSemantics.LINEAR_UNITLESS
+                || amplitudeSemantics == CsiAmplitudeSemantics.DECIBELS_RELATIVE)
+                && amplitudeReference.isEmpty()) {
+            throw new IllegalArgumentException("relative amplitude semantics require an amplitude reference");
+        }
         Objects.requireNonNull(phaseSemantics, "phaseSemantics");
         Objects.requireNonNull(transformations, "transformations");
         Objects.requireNonNull(calibration, "calibration");
