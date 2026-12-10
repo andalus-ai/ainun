@@ -18,7 +18,7 @@ class CsiNormalizationMetadataTest {
         steps.add(step("decode", capturedAt));
         CsiNormalizationMetadata metadata = new CsiNormalizationMetadata(
                 "vendor-x/packed-iq-v2", CsiAmplitudeSemantics.DEVICE_NATIVE,
-                CsiPhaseSemantics.RELATIVE_UNCALIBRATED, steps, Optional.empty());
+                Optional.empty(), CsiPhaseSemantics.RELATIVE_UNCALIBRATED, steps, Optional.empty());
         steps.clear();
 
         assertEquals(1, metadata.transformations().size());
@@ -26,14 +26,22 @@ class CsiNormalizationMetadataTest {
                 () -> metadata.transformations().clear());
         assertThrows(IllegalArgumentException.class, () -> new CsiNormalizationMetadata(
                 "vendor-x/packed-iq-v2", CsiAmplitudeSemantics.LINEAR_UNITLESS,
-                CsiPhaseSemantics.CALIBRATED, List.of(), Optional.empty()));
+                Optional.of("rms-reference-v1"), CsiPhaseSemantics.CALIBRATED,
+                List.of(), Optional.empty()));
+    }
+
+    @Test
+    void relativeAmplitudeRequiresAnExplicitReference() {
+        assertThrows(IllegalArgumentException.class, () -> new CsiNormalizationMetadata(
+                "vendor-x/packed-iq-v2", CsiAmplitudeSemantics.DECIBELS_RELATIVE,
+                Optional.empty(), CsiPhaseSemantics.UNKNOWN, List.of(), Optional.empty()));
     }
 
     @Test
     void transformationOrderMustBeChronological() {
         assertThrows(IllegalArgumentException.class, () -> new CsiNormalizationMetadata(
                 "vendor-x/packed-iq-v2", CsiAmplitudeSemantics.UNKNOWN,
-                CsiPhaseSemantics.UNKNOWN,
+                Optional.empty(), CsiPhaseSemantics.UNKNOWN,
                 List.of(step("later", capturedAt.plusSeconds(1)), step("earlier", capturedAt)),
                 Optional.empty()));
     }
@@ -48,7 +56,7 @@ class CsiNormalizationMetadataTest {
                 new float[] {1.0f, 0.0f});
         CsiNormalizationMetadata metadata = new CsiNormalizationMetadata(
                 "vendor-x/packed-iq-v2", CsiAmplitudeSemantics.LINEAR_UNITLESS,
-                CsiPhaseSemantics.CALIBRATED, List.of(),
+                Optional.of("rms-reference-v1"), CsiPhaseSemantics.CALIBRATED, List.of(),
                 Optional.of(calibration));
 
         assertThrows(IllegalArgumentException.class, () -> new NormalizedCsiFrame(frame, metadata));
