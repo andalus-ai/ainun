@@ -24,8 +24,8 @@ Exit: reviewed architecture, dependency map, provenance inventory, prioritized m
 - [x] Define metadata contracts for raw-vs-normalized CSI amplitude and phase semantics.
 - [x] Define source-specific calibration references, authority status and validity bounds.
 - [x] Define immutable transformation provenance and a normalized-frame wrapper without changing raw CsiFrame.
+- [x] Define source-local capture sequence, nominal cadence metadata and observed interval/gap contracts.
 - [ ] Verify supported upstream/device CSI layouts and normalization requirements.
-- [ ] Define sampling-rate and irregular capture-cadence semantics.
 - [ ] Define cross-source clock conversion and drift estimation.
 - [ ] Define measurement uncertainty propagation and calibration procedure requirements.
 - [ ] Define serialization format and schema-evolution compatibility policy.
